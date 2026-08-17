@@ -1,0 +1,658 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>CEA — Wood Framing Systems 1</title>
+<style>
+  :root{
+    --ink:#10233b; --blue:#1f5c93; --blueLine:#2d6da3; --vellum:#eef2f4;
+    --paper:#f7f9fa; --card:#fff; --lumber:#c9a26b; --lumberEdge:#8a6a3e;
+    --insul:#e79ab5; --green:#2e7d5b; --greenSoft:#e4f1ea; --red:#c14a3d;
+    --redSoft:#f7e4e1; --slate:#5b6b7a; --hair:#c9d3db; --amber:#c98a2b;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    --sans:ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;}
+  body{background:var(--vellum);color:var(--ink);font-family:var(--sans);
+    padding:18px 14px;line-height:1.4;}
+  .wrap{max-width:1000px;margin:0 auto;}
+  button{font-family:inherit;}
+  .mono{font-family:var(--mono);letter-spacing:.06em;}
+
+  /* title block */
+  .titleblock{background:var(--card);border:1.5px solid var(--ink);border-radius:4px;
+    overflow:hidden;display:grid;grid-template-columns:1.6fr .8fr .8fr .8fr 1.1fr;}
+  .tb-main{padding:12px 16px;border-right:1px solid var(--hair);display:flex;
+    align-items:center;gap:10px;}
+  .tb-badge{width:34px;height:34px;border-radius:4px;background:var(--ink);
+    display:grid;place-items:center;flex-shrink:0;}
+  .tb-ey{font-family:var(--mono);font-size:10px;letter-spacing:.06em;color:var(--slate);}
+  .tb-title{font-size:19px;font-weight:800;letter-spacing:-.01em;line-height:1.1;}
+  .tb-cell{padding:12px 14px;border-right:1px solid var(--hair);display:flex;
+    flex-direction:column;justify-content:center;gap:2px;}
+  .tb-cell:last-child{border-right:none;}
+  .tb-lab{font-family:var(--mono);font-size:9.5px;letter-spacing:.06em;color:var(--slate);}
+  .tb-val{font-size:15px;font-weight:800;letter-spacing:-.01em;}
+  #nameInput{border:none;outline:none;background:transparent;font-size:13px;font-weight:700;
+    color:var(--ink);width:100%;font-family:var(--mono);}
+
+  .brief{display:flex;gap:8px;align-items:flex-start;margin:12px 2px 14px;
+    color:var(--slate);font-size:13.5px;line-height:1.5;}
+  .brief b{color:var(--ink);}
+
+  /* steps */
+  .steps{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:14px 0;}
+  .step{display:inline-flex;align-items:center;justify-content:center;gap:7px;
+    border-radius:8px;padding:9px 6px;font-size:13px;font-weight:700;cursor:pointer;
+    background:var(--card);color:var(--ink);border:1.5px solid var(--hair);}
+  .step.active{background:var(--ink);color:#fff;border-color:var(--ink);}
+  .step .dot{width:18px;height:18px;border-radius:9px;background:var(--green);
+    display:grid;place-items:center;flex-shrink:0;}
+
+  /* panel */
+  .panel{background:var(--card);border:1px solid var(--hair);border-radius:10px;
+    padding:18px;box-shadow:0 1px 2px rgba(16,35,59,.04);}
+  .phead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;
+    margin-bottom:16px;flex-wrap:wrap;}
+  .phead-l{display:flex;gap:11px;}
+  .picon{width:30px;height:30px;border-radius:6px;background:#eaf1f7;display:grid;
+    place-items:center;flex-shrink:0;}
+  .ptitle{font-size:16.5px;font-weight:800;letter-spacing:-.01em;}
+  .psub{font-size:13px;color:var(--slate);margin-top:1px;}
+
+  .progress{min-width:130px;}
+  .progress .row{display:flex;justify-content:space-between;font-family:var(--mono);
+    font-size:10.5px;letter-spacing:.06em;color:var(--slate);margin-bottom:4px;}
+  .bar{height:6px;background:#e5eaee;border-radius:3px;overflow:hidden;}
+  .bar > i{display:block;height:100%;background:var(--blue);transition:width .3s ease;}
+  .bar.full > i{background:var(--green);}
+
+  /* buttons */
+  .btn{background:var(--ink);color:#fff;border:none;border-radius:6px;padding:8px 16px;
+    font-size:13px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:7px;}
+  .btn.green{background:var(--green);}
+  .btn.ghost{background:#fff;color:var(--ink);border:1.4px solid var(--hair);}
+  .btn.sm{padding:6px 12px;font-size:12.5px;}
+  .btn:focus-visible,.step:focus-visible,select:focus-visible,textarea:focus-visible,
+  input:focus-visible,.chip:focus-visible,[data-marker]:focus-visible{outline:2px solid var(--blue);outline-offset:1px;}
+
+  /* frame stage */
+  .frame{display:grid;grid-template-columns:1.15fr .85fr;gap:16px;align-items:start;}
+  .draw{background:var(--paper);border:1px solid var(--hair);border-radius:6px;padding:6px;}
+  .draw svg{width:100%;height:auto;display:block;}
+  .banklab{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;color:var(--slate);margin-bottom:8px;}
+  .bank{display:flex;flex-wrap:wrap;gap:6px;}
+  .chip{font-size:12.5px;padding:6px 10px;border-radius:20px;border:1.4px solid var(--hair);
+    background:#fff;color:var(--ink);cursor:pointer;font-weight:600;}
+  .chip.used{border-color:var(--green);background:var(--greenSoft);color:var(--green);
+    text-decoration:line-through;cursor:default;}
+  .selbox{margin-top:12px;padding:9px 11px;border-radius:6px;background:#eaf1f7;
+    border:1px solid var(--hair);font-size:12.5px;}
+  .selbox .hint{margin-top:5px;color:var(--slate);line-height:1.45;}
+  .selbox .hint b{color:var(--amber);}
+  .amsg{margin-top:10px;font-size:12.5px;color:var(--red);}
+
+  /* purpose */
+  .pgroup{margin-bottom:14px;}
+  .pgh{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;color:var(--blue);margin-bottom:6px;}
+  .prow{display:flex;align-items:center;justify-content:space-between;gap:10px;
+    border:1.4px solid var(--hair);background:#fff;border-radius:6px;padding:8px 10px;margin-bottom:6px;}
+  .prow.ok{border-color:var(--green);background:var(--greenSoft);}
+  .prow.wrong{border-color:var(--red);background:var(--redSoft);}
+  .prow .lft{display:flex;align-items:center;gap:8px;min-width:0;}
+  .prow .nm{font-weight:700;font-size:13.5px;}
+  .prow select{font-size:12.5px;padding:6px 8px;border-radius:5px;border:1px solid var(--hair);
+    background:#fff;color:var(--ink);max-width:100%;}
+  .checkline{display:flex;gap:10px;align-items:center;margin-top:16px;flex-wrap:wrap;}
+  .note{font-size:13px;color:var(--slate);}
+  .note.ok{color:var(--green);}
+
+  /* layers */
+  .asm{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+  .acard{border:1.4px solid var(--hair);border-radius:8px;padding:12px;background:#fff;}
+  .acard.ok{border-color:var(--green);background:var(--greenSoft);}
+  .atitle{font-weight:800;font-size:14px;}
+  .anote{font-size:12px;color:var(--slate);margin:2px 0 10px;}
+  .arow{display:flex;align-items:center;gap:8px;border:1px solid var(--hair);background:var(--paper);
+    border-radius:6px;padding:7px 8px;margin-bottom:6px;}
+  .arow.bad{border-color:var(--red);background:var(--redSoft);}
+  .arow .idx{font-family:var(--mono);font-size:11px;color:var(--slate);width:16px;}
+  .arow .albl{font-weight:700;font-size:13px;}
+  .arow .arole{font-family:var(--mono);font-size:9.5px;letter-spacing:.06em;color:var(--slate);}
+  .arrows{display:flex;flex-direction:column;gap:2px;}
+  .abtn{background:#fff;border:1px solid var(--hair);border-radius:4px;width:24px;height:20px;
+    display:grid;place-items:center;cursor:pointer;color:var(--ink);padding:0;}
+  .abtn:disabled{background:#f0f2f4;color:var(--hair);cursor:default;}
+
+  /* apply */
+  .qblock{margin-bottom:14px;}
+  .qtext{font-size:13.5px;font-weight:700;margin-bottom:6px;line-height:1.45;}
+  .qnum{font-family:var(--mono);font-size:11px;color:var(--blue);margin-right:6px;}
+  textarea{width:100%;resize:vertical;border:1.4px solid var(--hair);border-radius:6px;
+    padding:9px 11px;font-size:13.5px;line-height:1.5;color:var(--ink);outline:none;
+    font-family:inherit;background:#fff;}
+
+  /* report */
+  .scores{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+  .score{border:1.4px solid var(--hair);border-radius:8px;background:#fff;padding:12px 14px;text-align:center;}
+  .score.ok{border-color:var(--green);background:var(--greenSoft);}
+  .score .lab{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;color:var(--slate);}
+  .score .val{font-size:24px;font-weight:800;margin-top:3px;}
+  .score.ok .val{color:var(--green);}
+  .ansbox{margin-top:14px;border:1px solid var(--hair);border-radius:8px;background:var(--paper);padding:14px;}
+  .ans{margin-bottom:12px;}
+  .ans .k{font-family:var(--mono);font-size:10.5px;letter-spacing:.06em;color:var(--blue);margin-bottom:3px;}
+  .ans .v{font-size:13.5px;line-height:1.5;white-space:pre-wrap;color:var(--ink);}
+  .ans .v.empty{color:var(--slate);}
+  #summaryOut{margin-top:14px;width:100%;font-family:var(--mono);font-size:11.5px;
+    color:var(--ink);background:#fff;border:1px solid var(--hair);border-radius:6px;padding:10px;}
+
+  .foot{text-align:center;margin-top:16px;font-family:var(--mono);font-size:10px;
+    letter-spacing:.06em;color:var(--slate);}
+
+  .nextbtn{margin-top:16px;}
+
+  /* animations */
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.45}}
+  .pulse{animation:pulse 1s ease-in-out infinite;}
+  @keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-3px)}75%{transform:translateX(3px)}}
+  .shake{animation:shake .25s ease;}
+
+  @media (max-width:760px){
+    .titleblock{grid-template-columns:1fr 1fr;}
+    .tb-main{grid-column:1 / -1;border-right:none;}
+    .frame{grid-template-columns:1fr;}
+    .asm{grid-template-columns:1fr;}
+    .steps{grid-template-columns:repeat(3,1fr);}
+    .prow{flex-direction:column;align-items:stretch;}
+  }
+  @media (prefers-reduced-motion:reduce){.pulse,.shake{animation:none;}}
+
+  /* print / PDF export */
+  #printDoc{display:none;}
+  #printDoc .p-title{font-size:22px;font-weight:800;letter-spacing:-.01em;}
+  #printDoc .p-meta{font-size:12px;color:#333;margin:2px 0 14px;}
+  #printDoc .p-info{width:100%;border-collapse:collapse;margin-bottom:12px;font-size:13px;}
+  #printDoc .p-info td{padding:4px 12px 4px 0;}
+  #printDoc .p-scorebox{display:flex;gap:22px;flex-wrap:wrap;border:1.5px solid #10233b;border-radius:6px;
+    padding:10px 14px;font-size:13px;margin-bottom:18px;}
+  #printDoc .p-h{font-size:14px;font-weight:800;border-bottom:1.5px solid #10233b;padding-bottom:4px;margin-bottom:6px;}
+  #printDoc .pq{font-size:13px;font-weight:700;margin-top:12px;}
+  #printDoc .pa{font-size:13px;white-space:pre-wrap;border:1px solid #c9d3db;border-radius:5px;
+    padding:8px 10px;margin-top:4px;min-height:34px;}
+  @media print{
+    body{background:#fff;padding:0;color:#000;}
+    .wrap{display:none !important;}
+    #printDoc{display:block !important;padding:0;}
+    @page{margin:0.7in;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- title block -->
+  <div class="titleblock">
+    <div class="tb-main">
+      <div class="tb-badge" id="ic-hat"></div>
+      <div>
+        <div class="tb-ey">PLTW · CIVIL ENGINEERING &amp; ARCHITECTURE</div>
+        <div class="tb-title">Wood Framing Systems</div>
+      </div>
+    </div>
+    <div class="tb-cell"><span class="tb-lab">ACTIVITY</span><span class="tb-val" style="font-size:13px;line-height:1.15">Wood Framing Systems 1</span></div>
+    <div class="tb-cell"><span class="tb-lab">STANDARD</span><span class="tb-val">46.01</span></div>
+    <div class="tb-cell"><span class="tb-lab">DURATION</span><span class="tb-val">1 day</span></div>
+    <div class="tb-cell"><span class="tb-lab">STUDENT</span><input id="nameInput" placeholder="your name" /></div>
+  </div>
+
+  <div class="brief">
+    <span id="ic-info" style="margin-top:2px;flex-shrink:0;color:var(--blue)"></span>
+    <span>Review the <b>background information</b> first, then work through the four
+    checks below. They get harder on purpose — by the last one you're reasoning about the framing,
+    not just naming it. Save your report as a PDF at the end and upload it.</span>
+  </div>
+
+  <div class="steps" id="steps"></div>
+  <div class="panel" id="panel"></div>
+
+  <div class="foot">CEA · WOOD FRAMING SYSTEMS 1 · SHEET 1 OF 1</div>
+</div>
+
+<div id="printDoc"></div>
+
+<script>
+/* ------------------------------ icons ------------------------------ */
+const ICON = {
+  hat:'<path d="M2 18h20"/><path d="M4 18v-3a8 8 0 0 1 16 0v3"/><path d="M10 7V4h4v3"/>',
+  info:'<circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>',
+  frame:'<rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/><line x1="9" y1="21" x2="9" y2="9"/>',
+  list:'<line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>',
+  layers:'<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>',
+  edit:'<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>',
+  clip:'<path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/>',
+  check:'<polyline points="20 6 9 17 4 12"/>',
+  x:'<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>',
+  up:'<line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/>',
+  down:'<line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/>',
+  copy:'<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+  reset:'<polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/>'
+};
+function icon(name,size,color,sw){
+  size=size||18;color=color||'currentColor';sw=sw||2;
+  return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="'+color+
+    '" stroke-width="'+sw+'" stroke-linecap="round" stroke-linejoin="round">'+ICON[name]+'</svg>';
+}
+
+/* ------------------------------ data ------------------------------ */
+const COMPONENTS=[
+  {id:"joists",num:1,name:"Floor Joists",tag:"FLOOR JOISTS",sys:"floor",
+   purpose:"Carry the floor and ceiling loads across the span.",
+   hint:"Horizontal members that carry the floor/ceiling loads, spaced 16 or 24 in. apart.",m:{x:252,y:500}},
+  {id:"subfloor",num:2,name:"Subfloor",tag:"SUBFLOOR",sys:"floor",
+   purpose:"Give the finish flooring a solid surface over the joists.",
+   hint:"Structural sheet (plywood/OSB) joined to the joists under the finish floor.",m:{x:410,y:477}},
+  {id:"sole",num:3,name:"Sole Plate (Sill Plate)",tag:"SOLE PLATE",sys:"wall",
+   purpose:"Anchor the bottom of the wall to the structure below.",
+   hint:"Horizontal member at the bottom of the studs; ties the wall and fastens it down.",m:{x:170,y:464}},
+  {id:"stud",num:4,name:"Stud",tag:"STUD",sys:"wall",
+   purpose:"Form the vertical wall framing and carry loads downward.",
+   hint:"Vertical framing member (2x4 / 2x6) at 16 or 24 in. on center.",m:{x:452,y:352}},
+  {id:"topplate",num:5,name:"Top Plate",tag:"TOP PLATE",sys:"wall",
+   purpose:"Tie the top of the wall together and receive the roof loads.",
+   hint:"Horizontal member on top of the studs, usually doubled.",m:{x:452,y:246}},
+  {id:"header",num:6,name:"Header",tag:"HEADER",sys:"wall",
+   purpose:"Carry loads across the top of a door or window opening.",
+   hint:"Horizontal member over an opening that supports the framing above it.",m:{x:336,y:322}},
+  {id:"sill",num:7,name:"Sill",tag:"SILL",sys:"wall",
+   purpose:"Close the bottom of a window opening and support the frame.",
+   hint:"Horizontal member at the bottom of a wall opening.",m:{x:336,y:414}},
+  {id:"insul",num:8,name:"Insulation",tag:"INSULATION",sys:"env",
+   purpose:"Slow the flow of heat (and sound) through the assembly.",
+   hint:"Material that restricts the flow of heat or sound between surfaces.",m:{x:524,y:352}},
+  {id:"sheathing",num:9,name:"Sheathing",tag:"SHEATHING",sys:"env",
+   purpose:"Add a structural skin over the framing and back the exterior finish.",
+   hint:"Covering over studs/rafters that serves as a base under the exterior finish.",m:{x:150,y:244}},
+  {id:"wrb",num:10,name:"Weather Resistive Barrier",tag:"WRB",sys:"env",
+   purpose:"Block liquid water and air while letting vapor escape.",
+   hint:"\u201CHouse wrap.\u201D Keeps out liquid water/air but lets water vapor pass.",m:{x:133,y:356}},
+  {id:"siding",num:11,name:"Siding",tag:"SIDING",sys:"env",
+   purpose:"Provide the weather-facing exterior finish of the wall.",
+   hint:"Boards, shingles, or panels used to surface the outside walls.",m:{x:116,y:300}},
+  {id:"truss",num:12,name:"Roof Truss",tag:"ROOF TRUSS",sys:"roof",
+   purpose:"Span the building and carry the roof loads down to the walls.",
+   hint:"Triangulated assembly of members forming a rigid framework.",m:{x:388,y:208}},
+  {id:"underlay",num:13,name:"Underlayment",tag:"UNDERLAYMENT",sys:"roof",
+   purpose:"Add a water-resistant layer under the roof covering.",
+   hint:"Roofing felt/paper for water protection under the shingles.",m:{x:300,y:194}},
+  {id:"shingles",num:14,name:"Asphalt Shingles",tag:"SHINGLES",sys:"roof",
+   purpose:"Provide the weather-facing exterior finish of the roof.",
+   hint:"Roof shingles of asphalt-saturated felt with mineral granules.",m:{x:234,y:176}}
+];
+const byId=Object.fromEntries(COMPONENTS.map(c=>[c.id,c]));
+const SYSTEMS=[
+  {key:"floor",label:"Floor system",ids:["joists","subfloor"]},
+  {key:"wall",label:"Wall frame",ids:["sole","stud","topplate","header","sill"]},
+  {key:"env",label:"Envelope & insulation",ids:["insul","sheathing","wrb","siding"]},
+  {key:"roof",label:"Roof",ids:["truss","underlay","shingles"]}
+];
+const ASSEMBLIES=[
+  {key:"wall",title:"Wall",note:"Innermost layer on bottom; outermost layer on top.",
+   items:[{id:"w1",label:"Studs",role:"structure"},{id:"w2",label:"Sheathing",role:"structural skin"},
+     {id:"w3",label:"Weather resistive barrier",role:"moisture control"},{id:"w4",label:"Siding",role:"finish"}],
+   correct:["w4","w3","w2","w1"]},
+  {key:"roof",title:"Roof",note:"Innermost layer on bottom; outermost layer on top.",
+   items:[{id:"r1",label:"Roof trusses",role:"structure"},{id:"r2",label:"Sheathing",role:"structural skin"},
+     {id:"r3",label:"Underlayment",role:"moisture control"},{id:"r4",label:"Asphalt shingles",role:"finish"}],
+   correct:["r4","r3","r2","r1"]},
+  {key:"floor",title:"Floor",note:"Innermost layer on bottom; outermost layer on top.",
+   items:[{id:"f1",label:"Floor joists",role:"structure"},{id:"f2",label:"Subfloor",role:"surface"}],
+   correct:["f2","f1"]}
+];
+const APPLY=[
+  {id:"load",q:"Load path. The weight of the roof has to reach the ground. List the framing members that a roof load passes through, in order, on its way down.",ph:"Roof trusses \u2192 \u2026"},
+  {id:"moisture",q:"Moisture logic. The weather resistive barrier blocks liquid water but lets vapor escape. Why does that combination matter for a wall with insulation inside it?",ph:"Because\u2026"},
+  {id:"model",q:"Missing layers. A crew installs the siding directly over the wall studs and skips both the sheathing and the weather resistive barrier. Using what those two layers do, explain at least two problems this creates for the building.",ph:"Problem 1\u2026  Problem 2\u2026"}
+];
+const STAGES=[
+  {key:"frame",label:"Frame",icon:"frame"},
+  {key:"purpose",label:"Purpose",icon:"list"},
+  {key:"layers",label:"Layers",icon:"layers"},
+  {key:"apply",label:"Apply",icon:"edit"},
+  {key:"report",label:"Report",icon:"clip"}
+];
+
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
+
+/* ------------------------------ state ------------------------------ */
+const S={
+  name:"", stage:"frame",
+  placed:{}, sel:null, miss:{}, flash:null, aMsg:"",
+  bank: shuffle(COMPONENTS.map(c=>c.id)),
+  pick:{}, pChecked:false,
+  pOptions:(function(){const o={};SYSTEMS.forEach(s=>o[s.key]=shuffle(s.ids));return o;})(),
+  order:(function(){const o={};ASSEMBLIES.forEach(a=>o[a.key]=shuffle(a.items.map(i=>i.id)));return o;})(),
+  cChecked:{},
+  apply:{load:"",moisture:"",model:""}
+};
+
+/* ------------------------------ derived ------------------------------ */
+const placedCount=()=>Object.values(S.placed).filter(Boolean).length;
+const pRight=()=>SYSTEMS.reduce((n,s)=>n+s.ids.filter(id=>S.pick[id]===id).length,0);
+const cRightCount=()=>ASSEMBLIES.reduce((n,a)=>n+(JSON.stringify(S.order[a.key])===JSON.stringify(a.correct)?1:0),0);
+const done=()=>({
+  frame:placedCount()===14,
+  purpose:S.pChecked&&pRight()===COMPONENTS.length,
+  layers:cRightCount()===3,
+  apply:S.apply.load&&S.apply.moisture&&S.apply.model
+});
+
+/* ------------------------------ render: steps ------------------------------ */
+function renderSteps(){
+  const d=done();
+  return STAGES.map(s=>{
+    const active=S.stage===s.key, complete=d[s.key];
+    return '<button type="button" class="step'+(active?' active':'')+'" data-go="'+s.key+'">'+
+      (complete?'<span class="dot">'+icon('check',12,'#fff')+'</span>':icon(s.icon,15,active?'#fff':'var(--ink)'))+
+      '<span>'+s.label+'</span></button>';
+  }).join('');
+}
+
+/* ------------------------------ render: SVG ------------------------------ */
+function frameSVG(){
+  const studXs=[176,224,320,400,448,496,544,592];
+  let s='<svg viewBox="0 0 720 560" role="img" aria-label="Wood frame section">';
+  s+='<rect x="96" y="516" width="560" height="44" fill="#e3e7ea"/>';
+  s+='<g stroke="#c2c9ce" stroke-width="1">';
+  for(let i=0;i<20;i++) s+='<line x1="'+(100+i*28)+'" y1="560" x2="'+(116+i*28)+'" y2="516"/>';
+  s+='</g>';
+  s+='<rect x="150" y="482" width="440" height="34" fill="var(--lumber)" stroke="var(--lumberEdge)"/>';
+  for(let i=0;i<9;i++) s+='<rect x="'+(158+i*48)+'" y="484" width="10" height="30" fill="#d8b587" stroke="var(--lumberEdge)" stroke-width="0.6"/>';
+  s+='<rect x="146" y="472" width="448" height="10" fill="#dcc39a" stroke="var(--lumberEdge)"/>';
+  s+='<rect x="150" y="456" width="440" height="16" fill="var(--lumber)" stroke="var(--lumberEdge)"/>';
+  [500,548].forEach(x=> s+='<rect x="'+x+'" y="256" width="40" height="200" fill="var(--insul)" opacity="0.5"/>');
+  studXs.forEach(x=> s+='<rect x="'+x+'" y="256" width="12" height="200" fill="var(--lumber)" stroke="var(--lumberEdge)"/>');
+  s+='<rect x="300" y="322" width="72" height="92" fill="var(--paper)"/>';
+  s+='<rect x="296" y="308" width="80" height="16" fill="var(--lumber)" stroke="var(--lumberEdge)"/>';
+  s+='<rect x="296" y="412" width="80" height="12" fill="var(--lumber)" stroke="var(--lumberEdge)"/>';
+  s+='<rect x="150" y="240" width="440" height="8" fill="var(--lumber)" stroke="var(--lumberEdge)"/>';
+  s+='<rect x="150" y="248" width="440" height="8" fill="var(--lumber)" stroke="var(--lumberEdge)"/>';
+  s+='<rect x="142" y="256" width="16" height="200" fill="#c7cdd2" stroke="var(--lumberEdge)" stroke-width="0.7"/>';
+  s+='<rect x="130" y="256" width="12" height="200" fill="#eef2f4" stroke="#b9c2c8" stroke-width="0.7"/>';
+  s+='<rect x="112" y="256" width="18" height="200" fill="#b7c3cc" stroke="var(--blueLine)" stroke-width="0.7"/>';
+  for(let i=0;i<13;i++) s+='<line x1="112" y1="'+(262+i*15)+'" x2="130" y2="'+(262+i*15)+'" stroke="#8ea3b2" stroke-width="0.8"/>';
+  s+='<polygon points="140,240 388,150 636,240" fill="#f0e6d3" stroke="var(--lumberEdge)" stroke-width="1.4"/>';
+  s+='<line x1="388" y1="150" x2="388" y2="240" stroke="var(--lumberEdge)" stroke-width="1.2"/>';
+  s+='<line x1="264" y1="195" x2="388" y2="240" stroke="var(--lumberEdge)" stroke-width="1"/>';
+  s+='<line x1="512" y1="195" x2="388" y2="240" stroke="var(--lumberEdge)" stroke-width="1"/>';
+  s+='<polygon points="388,150 636,240 636,232 396,146" fill="#5b6b7a"/>';
+  s+='<polygon points="140,240 388,150 384,142 132,232" fill="#c7cdd2" stroke="var(--lumberEdge)" stroke-width="0.6"/>';
+  s+='<polygon points="132,232 384,142 380,135 124,225" fill="#efe7d8" stroke="#c9b58c" stroke-width="0.6"/>';
+  s+='<polygon points="124,225 380,135 374,124 114,214" fill="#4c5a68"/>';
+  for(let i=0;i<8;i++) s+='<line x1="'+(130+i*30)+'" y1="'+(212-i*10.6)+'" x2="'+(138+i*30)+'" y2="'+(198-i*10.6)+'" stroke="#8ea3b2" stroke-width="0.8"/>';
+  // markers
+  COMPONENTS.forEach(c=>{
+    const isDone=!!S.placed[c.id], selected=S.sel===c.id;
+    const bad=S.flash&&S.flash.id===c.id&&!S.flash.ok;
+    const cls=bad?'shake':(selected?'pulse':'');
+    s+='<g data-marker="'+c.id+'" tabindex="0" class="'+cls+'" style="cursor:'+(isDone?'default':'pointer')+'">';
+    if(isDone){
+      const w=c.tag.length*6.4+14;
+      s+='<rect x="'+(c.m.x-4)+'" y="'+(c.m.y-9)+'" width="'+w+'" height="18" rx="3" fill="var(--green)"/>';
+      s+='<text x="'+(c.m.x+4)+'" y="'+(c.m.y+3.5)+'" fill="#fff" style="font:700 10px var(--mono);letter-spacing:.04em">'+c.tag+'</text>';
+    }else{
+      s+='<circle cx="'+c.m.x+'" cy="'+c.m.y+'" r="11.5" fill="'+(selected?'var(--ink)':'#fff')+'" stroke="'+(selected?'var(--ink)':'var(--blue)')+'" stroke-width="2"/>';
+      s+='<text x="'+c.m.x+'" y="'+(c.m.y+4)+'" text-anchor="middle" fill="'+(selected?'#fff':'var(--blue)')+'" style="font:700 11px var(--mono)">'+c.num+'</text>';
+    }
+    s+='</g>';
+  });
+  s+='</svg>';
+  return s;
+}
+
+/* ------------------------------ render: panels ------------------------------ */
+function progress(n,d,label){
+  const pct=Math.round(n/d*100);
+  return '<div class="progress"><div class="row"><span>'+(label||'COMPLETE')+'</span><span>'+n+'/'+d+'</span></div>'+
+    '<div class="bar'+(n===d?' full':'')+'"><i style="width:'+pct+'%"></i></div></div>';
+}
+function phead(ic,title,sub,right){
+  return '<div class="phead"><div class="phead-l"><div class="picon">'+icon(ic,17,'var(--blue)')+'</div>'+
+    '<div><div class="ptitle">'+title+'</div><div class="psub">'+sub+'</div></div></div>'+(right||'')+'</div>';
+}
+function nextBtn(go,label){
+  return '<button type="button" class="btn green nextbtn" data-go="'+go+'">'+label+' '+icon('check',15,'#fff')+'</button>';
+}
+
+function renderFrame(){
+  let bank=S.bank.map(id=>{
+    const c=byId[id], used=!!S.placed[id];
+    const bad=S.flash&&S.flash.id===id&&!S.flash.ok;
+    return '<button type="button" class="chip'+(used?' used':'')+(bad?' shake':'')+'"'+
+      (used?' disabled':'')+' data-term="'+id+'">'+esc(c.name)+'</button>';
+  }).join('');
+  let selbox='';
+  if(S.sel&&!S.placed[S.sel]){
+    const c=byId[S.sel];
+    selbox='<div class="selbox"><b class="mono" style="font-size:10.5px;color:var(--blue)">MARKER '+c.num+' SELECTED</b>'+
+      (S.miss[S.sel]>=2?'<div class="hint"><b>Hint:</b> '+esc(c.hint)+'</div>':'')+'</div>';
+  }
+  const amsg=S.aMsg?'<div class="amsg">'+esc(S.aMsg)+'</div>':'';
+  const nb=placedCount()===14?nextBtn('purpose','Framing labeled — next: Purpose'):'';
+  return phead('frame','Label the framing','Tap a numbered marker on the section, then tap the matching component.',progress(placedCount(),14))+
+    '<div class="frame"><div class="draw">'+frameSVG()+'</div>'+
+    '<div><div class="banklab">COMPONENT BANK</div><div class="bank">'+bank+'</div>'+selbox+amsg+nb+'</div></div>';
+}
+
+function renderPurpose(){
+  const pc=S.pChecked;
+  let groups=SYSTEMS.map(s=>{
+    let rows=s.ids.map(id=>{
+      const c=byId[id], val=S.pick[id]||'';
+      const ok=pc&&val===id, wrong=pc&&val&&val!==id;
+      const opts='<option value="">— choose the purpose —</option>'+
+        S.pOptions[s.key].map(oid=>'<option value="'+oid+'"'+(val===oid?' selected':'')+'>'+esc(byId[oid].purpose)+'</option>').join('');
+      const mark=pc?(ok?icon('check',15,'var(--green)'):(wrong?icon('x',15,'var(--red)'):'')):'';
+      return '<div class="prow'+(ok?' ok':'')+(wrong?' wrong':'')+'">'+
+        '<div class="lft">'+mark+'<span class="nm">'+esc(c.name)+'</span></div>'+
+        '<select data-pick="'+id+'">'+opts+'</select></div>';
+    }).join('');
+    return '<div class="pgroup"><div class="pgh">'+s.label.toUpperCase()+'</div>'+rows+'</div>';
+  }).join('');
+  const r=pRight(),tot=COMPONENTS.length;
+  let line='<button type="button" class="btn" data-act="checkP">Check purposes</button>';
+  if(pc) line+='<span class="note'+(r===tot?' ok':'')+'">'+(r===tot?'All matched. ':(r+' of '+tot+' matched. Fix the red rows and check again.'))+'</span>';
+  if(pc&&r===tot) line+=nextBtn('layers','Next: Layers');
+  const right=pc?progress(r,tot):'';
+  return phead('list','Match each component to its purpose',"Naming a part is step one. This is why it's there.",right)+
+    groups+'<div class="checkline">'+line+'</div>';
+}
+
+function renderLayers(){
+  let cards=ASSEMBLIES.map(a=>{
+    const cur=S.order[a.key], right=JSON.stringify(cur)===JSON.stringify(a.correct), checked=!!S.cChecked[a.key];
+    let rows=cur.map((iid,idx)=>{
+      const it=a.items.find(x=>x.id===iid);
+      const spot=checked?(cur[idx]===a.correct[idx]):null;
+      return '<div class="arow'+(spot===false?' bad':'')+'"><span class="idx">'+(idx+1)+'</span>'+
+        '<div style="flex:1;min-width:0"><div class="albl">'+esc(it.label)+'</div><div class="arole">'+it.role.toUpperCase()+'</div></div>'+
+        '<div class="arrows">'+
+        '<button type="button" class="abtn" data-move="'+a.key+':'+idx+':-1"'+(idx===0?' disabled':'')+'>'+icon('up',13)+'</button>'+
+        '<button type="button" class="abtn" data-move="'+a.key+':'+idx+':1"'+(idx===cur.length-1?' disabled':'')+'>'+icon('down',13)+'</button>'+
+        '</div></div>';
+    }).join('');
+    const note=checked?'<span class="note'+(right?' ok':'')+'" style="margin-left:10px">'+(right?'Correct.':'Not yet — red rows are out of place.')+'</span>':'';
+    return '<div class="acard'+(checked&&right?' ok':'')+'"><div class="atitle">'+esc(a.title)+'</div>'+
+      '<div class="anote">'+esc(a.note)+'</div>'+rows+
+      '<button type="button" class="btn sm" style="margin-top:10px" data-checkC="'+a.key+'">Check order</button>'+note+'</div>';
+  }).join('');
+  const nb=cRightCount()===3?nextBtn('apply','All three correct — next: Apply'):'';
+  return phead('layers','Order the assemblies','Same idea in floor, wall, and roof: innermost at the bottom, outermost on top.',progress(cRightCount(),3,'SETS'))+
+    '<div class="asm">'+cards+'</div>'+nb;
+}
+
+function renderApply(){
+  let blocks=APPLY.map((a,i)=>{
+    return '<div class="qblock"><div class="qtext"><span class="qnum">0'+(i+1)+'</span>'+esc(a.q)+'</div>'+
+      '<textarea rows="3" data-apply="'+a.id+'" placeholder="'+esc(a.ph)+'">'+esc(S.apply[a.id])+'</textarea></div>';
+  }).join('');
+  return phead('edit','Apply what you labeled','Short answers. No right box to click — reason it through.')+
+    blocks+nextBtn('report','Build my report');
+}
+
+function renderReport(){
+  const pc=placedCount(),pr=pRight(),cr=cRightCount(),tot=COMPONENTS.length;
+  const scores='<div class="scores">'+
+    '<div class="score'+(pc===14?' ok':'')+'"><div class="lab">FRAME</div><div class="val">'+pc+'/14</div></div>'+
+    '<div class="score'+(pr===tot?' ok':'')+'"><div class="lab">PURPOSE</div><div class="val">'+pr+'/'+tot+'</div></div>'+
+    '<div class="score'+(cr===3?' ok':'')+'"><div class="lab">LAYERS</div><div class="val">'+cr+'/3</div></div></div>';
+  let answers=APPLY.map(a=>{
+    const v=S.apply[a.id];
+    return '<div class="ans"><div class="k">'+esc(a.q.split('.')[0].toUpperCase())+'</div>'+
+      '<div class="v'+(v?'':' empty')+'">'+esc(v||'— not answered —')+'</div></div>';
+  }).join('');
+  return phead('clip','Inspection report','Save it as a PDF, then upload that file to the Canvas assignment.')+
+    scores+'<div class="ansbox">'+answers+'</div>'+
+    '<div class="checkline">'+
+    '<button type="button" class="btn" data-act="pdf">'+icon('clip',15,'#fff')+'Save as PDF</button>'+
+    '<button type="button" class="btn ghost" data-act="copy">'+icon('copy',15,'var(--ink)')+'<span id="copyLabel">Copy as text</span></button>'+
+    '<button type="button" class="btn ghost" data-go="frame">'+icon('reset',15,'var(--ink)')+'Back to start</button></div>'+
+    '<textarea id="summaryOut" rows="8" readonly>'+esc(summaryText())+'</textarea>';
+}
+
+function summaryText(){
+  const pc=placedCount(),pr=pRight(),cr=cRightCount(),tot=COMPONENTS.length;
+  return [
+    "CEA · Wood Framing Systems 1",
+    "Student: "+(S.name||"(name)"),
+    "",
+    "Frame (labeling): "+pc+"/14",
+    "Purpose match: "+pr+"/"+tot,
+    "Layer order: "+cr+"/3 assemblies correct",
+    "",
+    "Load path:", S.apply.load||"(blank)", "",
+    "Moisture logic:", S.apply.moisture||"(blank)", "",
+    "Model bridge:", S.apply.model||"(blank)"
+  ].join("\n");
+}
+
+/* ------------------------------ paint ------------------------------ */
+function renderPanel(){
+  const p=document.getElementById('panel');
+  if(S.stage==='frame') p.innerHTML=renderFrame();
+  else if(S.stage==='purpose') p.innerHTML=renderPurpose();
+  else if(S.stage==='layers') p.innerHTML=renderLayers();
+  else if(S.stage==='apply') p.innerHTML=renderApply();
+  else p.innerHTML=renderReport();
+}
+function paint(){
+  document.getElementById('steps').innerHTML=renderSteps();
+  renderPanel();
+}
+
+/* ------------------------------ actions ------------------------------ */
+function pickTerm(id){
+  if(!S.sel){S.aMsg="Tap a numbered spot on the drawing first.";paint();return;}
+  if(S.placed[id]) return;
+  if(id===S.sel){
+    S.placed[id]=true;S.sel=null;S.aMsg="";S.flash={id:id,ok:true};
+    paint();setTimeout(()=>{S.flash=null;paint();},450);
+  }else{
+    S.miss[S.sel]=(S.miss[S.sel]||0)+1;S.flash={id:id,ok:false};
+    S.aMsg="Not that one. Check the deck for what sits at that spot.";
+    paint();setTimeout(()=>{S.flash=null;paint();},450);
+  }
+}
+function buildPrintDoc(){
+  const pc=placedCount(),pr=pRight(),cr=cRightCount(),tot=COMPONENTS.length;
+  const d=new Date().toLocaleDateString();
+  const ans=APPLY.map((a,i)=>{
+    const v=S.apply[a.id];
+    return '<div class="pq">'+(i+1)+'. '+esc(a.q)+'</div><div class="pa">'+esc(v||'(not answered)')+'</div>';
+  }).join('');
+  document.getElementById('printDoc').innerHTML=
+    '<div class="p-title">Wood Framing Systems</div>'+
+    '<div class="p-meta">PLTW Civil Engineering &amp; Architecture · Wood Framing Systems 1 · Standard 46.01</div>'+
+    '<table class="p-info"><tr><td><b>Student:</b> '+esc(S.name||'________________')+'</td>'+
+    '<td><b>Date:</b> '+esc(d)+'</td></tr></table>'+
+    '<div class="p-scorebox"><span>Frame (labeling): <b>'+pc+'/14</b></span>'+
+    '<span>Purpose match: <b>'+pr+'/'+tot+'</b></span><span>Layer order: <b>'+cr+'/3</b></span></div>'+
+    '<div class="p-h">Written responses</div>'+ans;
+}
+function savePDF(){ buildPrintDoc(); window.print(); }
+function copyReport(){
+  const txt=summaryText();
+  const label=document.getElementById('copyLabel');
+  const okmsg=()=>{if(label){label.textContent="Copied";setTimeout(()=>{label.textContent="Copy report";},1800);}};
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(okmsg).catch(()=>fallbackCopy(txt,okmsg));
+  }else fallbackCopy(txt,okmsg);
+}
+function fallbackCopy(txt,cb){
+  const out=document.getElementById('summaryOut');
+  if(out){out.focus();out.select();}
+  try{document.execCommand('copy');cb&&cb();}catch(e){/* user can still select manually */}
+}
+
+/* ------------------------------ events ------------------------------ */
+document.getElementById('nameInput').addEventListener('input',e=>{S.name=e.target.value;});
+
+document.getElementById('steps').addEventListener('click',e=>{
+  const b=e.target.closest('[data-go]'); if(!b) return;
+  S.stage=b.getAttribute('data-go'); paint();
+});
+
+const panel=document.getElementById('panel');
+panel.addEventListener('click',e=>{
+  const go=e.target.closest('[data-go]');
+  if(go){S.stage=go.getAttribute('data-go');paint();return;}
+  const term=e.target.closest('[data-term]');
+  if(term&&!term.disabled){pickTerm(term.getAttribute('data-term'));return;}
+  const marker=e.target.closest('[data-marker]');
+  if(marker){const id=marker.getAttribute('data-marker');if(!S.placed[id]){S.sel=id;S.aMsg="";paint();}return;}
+  const act=e.target.closest('[data-act]');
+  if(act){
+    const a=act.getAttribute('data-act');
+    if(a==='checkP'){S.pChecked=true;paint();}
+    else if(a==='copy'){copyReport();}
+    else if(a==='pdf'){savePDF();}
+    return;
+  }
+  const mv=e.target.closest('[data-move]');
+  if(mv){
+    const [key,idx,dir]=mv.getAttribute('data-move').split(':').map((v,i)=>i?parseInt(v,10):v);
+    const arr=S.order[key].slice(),j=idx+dir;
+    if(j>=0&&j<arr.length){[arr[idx],arr[j]]=[arr[j],arr[idx]];S.order[key]=arr;S.cChecked[key]=false;paint();}
+    return;
+  }
+  const cc=e.target.closest('[data-checkC]');
+  if(cc){S.cChecked[cc.getAttribute('data-checkC')]=true;paint();return;}
+});
+panel.addEventListener('keydown',e=>{
+  const marker=e.target.closest&&e.target.closest('[data-marker]');
+  if(marker&&(e.key==='Enter'||e.key===' ')){
+    e.preventDefault();const id=marker.getAttribute('data-marker');
+    if(!S.placed[id]){S.sel=id;S.aMsg="";paint();}
+  }
+});
+panel.addEventListener('change',e=>{
+  const sel=e.target.closest('[data-pick]');
+  if(sel){S.pick[sel.getAttribute('data-pick')]=sel.value;S.pChecked=false;paint();}
+});
+panel.addEventListener('input',e=>{
+  const ta=e.target.closest('[data-apply]');
+  if(ta){S.apply[ta.getAttribute('data-apply')]=ta.value;} // no repaint: keep focus
+});
+
+window.addEventListener('beforeprint',buildPrintDoc);
+
+/* ------------------------------ boot ------------------------------ */
+document.getElementById('ic-hat').innerHTML=icon('hat',19,'#fff');
+document.getElementById('ic-info').innerHTML=icon('info',16,'var(--blue)');
+paint();
+</script>
+</body>
+</html>
